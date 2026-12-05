@@ -3,11 +3,11 @@ import { z } from 'zod';
 export const createDepartmentOrderFormSchema = z
   .object({
     originDepartmentId: z.string().uuid('Select an originating department.'),
-    originRoomId: z.string().optional().default(''),
+    originRoomId: z.string().optional(),
     destinationDepartmentId: z
       .string()
       .uuid('Select a destination department.'),
-    destinationRoomId: z.string().optional().default(''),
+    destinationRoomId: z.string().optional(),
     orderType: z.enum([
       'triage',
       'consultation',
@@ -28,14 +28,14 @@ export const createDepartmentOrderFormSchema = z
       .trim()
       .min(3, 'Clinical reason or routing note (at least 3 characters) is required.')
       .max(1000),
-    instructions: z.string().trim().max(1000).optional().default(''),
+    instructions: z.string().trim().max(1000).optional(),
     priority: z.enum(['normal', 'priority', 'urgent', 'emergency']),
-    priorityReason: z.string().trim().max(500).optional().default(''),
+    priorityReason: z.string().trim().max(500).optional(),
   })
   .superRefine((val, ctx) => {
     if (
       val.priority === 'emergency' &&
-      val.priorityReason.trim().length < 5
+      (val.priorityReason?.trim().length ?? 0) < 5
     ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -61,19 +61,17 @@ export const triageAssessmentFormSchema = z.object({
     .string()
     .trim()
     .optional()
-    .default('')
     .refine(
-      (v) => v === '' || (/^\d+$/.test(v) && Number(v) >= 0 && Number(v) <= 10),
+      (v) => !v || v === '' || (/^\d+$/.test(v) && Number(v) >= 0 && Number(v) <= 10),
       'Pain score must be an integer between 0 and 10.',
     ),
   temperatureC: z
     .string()
     .trim()
     .optional()
-    .default('')
     .refine(
       (v) =>
-        v === '' ||
+        !v || v === '' ||
         (!Number.isNaN(Number(v)) && Number(v) >= 30 && Number(v) <= 45),
       'Temperature must be between 30.0 and 45.0 °C.',
     ),
@@ -81,36 +79,33 @@ export const triageAssessmentFormSchema = z.object({
     .string()
     .trim()
     .optional()
-    .default('')
     .refine(
       (v) =>
-        v === '' || (/^\d+$/.test(v) && Number(v) >= 40 && Number(v) <= 300),
+        !v || v === '' || (/^\d+$/.test(v) && Number(v) >= 40 && Number(v) <= 300),
       'Systolic BP must be between 40 and 300.',
     ),
   diastolicBp: z
     .string()
     .trim()
     .optional()
-    .default('')
     .refine(
       (v) =>
-        v === '' || (/^\d+$/.test(v) && Number(v) >= 20 && Number(v) <= 200),
+        !v || v === '' || (/^\d+$/.test(v) && Number(v) >= 20 && Number(v) <= 200),
       'Diastolic BP must be between 20 and 200.',
     ),
   pulseBpm: z
     .string()
     .trim()
     .optional()
-    .default('')
     .refine(
       (v) =>
-        v === '' || (/^\d+$/.test(v) && Number(v) >= 20 && Number(v) <= 260),
+        !v || v === '' || (/^\d+$/.test(v) && Number(v) >= 20 && Number(v) <= 260),
       'Pulse must be between 20 and 260 bpm.',
     ),
-  allergyAlert: z.boolean().default(false),
-  allergySummary: z.string().trim().max(500).optional().default(''),
+  allergyAlert: z.boolean(),
+  allergySummary: z.string().trim().max(500).optional(),
   triageUrgency: z.enum(['normal', 'priority', 'urgent', 'emergency']),
-  assessmentNotes: z.string().trim().max(1000).optional().default(''),
+  assessmentNotes: z.string().trim().max(1000).optional(),
 });
 
 export type TriageAssessmentFormValues = z.infer<
@@ -166,9 +161,9 @@ export const upsertWorkflowTransitionFormSchema = z.object({
     'return_referral',
     'other',
   ]),
-  requiresClinicalReason: z.boolean().default(true),
-  isReturnTransition: z.boolean().default(false),
-  isActive: z.boolean().default(true),
+  requiresClinicalReason: z.boolean(),
+  isReturnTransition: z.boolean(),
+  isActive: z.boolean(),
 });
 
 export type UpsertWorkflowTransitionFormValues = z.infer<

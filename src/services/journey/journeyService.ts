@@ -68,13 +68,12 @@ export interface JourneyService {
 
 function mapJourneyError(error: unknown, fallback: string): ServiceError {
   if (error instanceof ServiceError) return error;
-  const err = error as { code?: string; message?: string; details?: string };
+  const err = error as { code?: string; message?: string };
   const msg = err?.message || fallback;
   const code = err?.code || 'JOURNEY_OPERATION_FAILED';
   return new ServiceError({
     code,
     message: msg,
-    details: err?.details,
     retryable: false,
   });
 }

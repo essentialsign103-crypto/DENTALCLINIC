@@ -32,6 +32,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/authentication/context/authContext';
 import {
+  supabaseOrganizationService,
+  type OrganizationService,
+} from '@/services/organization/organizationService';
+import {
   useBranchRooms,
   useBranches,
 } from '@/features/organization/hooks/useOrganizationQueries';
@@ -53,16 +57,18 @@ import {
 
 interface DepartmentOrdersPageProps {
   journeyService?: JourneyService;
+  organizationService?: OrganizationService;
 }
 
 export function DepartmentOrdersPage({
   journeyService = supabaseJourneyService,
+  organizationService = supabaseOrganizationService,
 }: DepartmentOrdersPageProps) {
   const { departmentId: paramDepartmentId } = useParams<{
     departmentId?: string;
   }>();
   const { authorization, hasPermission } = useAuth();
-  const branchesQuery = useBranches();
+  const branchesQuery = useBranches(organizationService, true);
   const branches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>('');
@@ -116,7 +122,11 @@ export function DepartmentOrdersPage({
   const authDeptsQuery = useAuthorizedQueueDepartments(
     selectedBranchId || undefined,
   );
-  const roomsQuery = useBranchRooms(selectedBranchId || undefined);
+  const roomsQuery = useBranchRooms(
+    organizationService,
+    selectedBranchId || '',
+    Boolean(selectedBranchId),
+  );
   const ordersQuery = useBranchDepartmentOrders(
     {
       branchId: selectedBranchId || undefined,

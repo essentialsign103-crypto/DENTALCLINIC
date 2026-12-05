@@ -31,6 +31,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/authentication/context/authContext';
+import {
+  supabaseOrganizationService,
+  type OrganizationService,
+} from '@/services/organization/organizationService';
 import { useBranches } from '@/features/organization/hooks/useOrganizationQueries';
 import { QueuePriorityBadge } from '@/features/queues/components/QueueBadges';
 import { normalizeServiceError } from '@/services/api/client';
@@ -53,13 +57,15 @@ import {
 
 interface PatientJourneysPageProps {
   journeyService?: JourneyService;
+  organizationService?: OrganizationService;
 }
 
 export function PatientJourneysPage({
   journeyService = supabaseJourneyService,
+  organizationService = supabaseOrganizationService,
 }: PatientJourneysPageProps) {
   const { authorization, hasPermission } = useAuth();
-  const branchesQuery = useBranches();
+  const branchesQuery = useBranches(organizationService, true);
   const branches = useMemo(() => branchesQuery.data ?? [], [branchesQuery.data]);
 
   const [selectedBranchId, setSelectedBranchId] = useState<string>('');

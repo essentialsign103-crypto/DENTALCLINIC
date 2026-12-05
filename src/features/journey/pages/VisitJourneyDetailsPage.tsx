@@ -34,6 +34,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/features/authentication/context/authContext';
 import {
+  supabaseOrganizationService,
+  type OrganizationService,
+} from '@/services/organization/organizationService';
+import {
   useBranchDepartments,
   useBranchRooms,
 } from '@/features/organization/hooks/useOrganizationQueries';
@@ -73,10 +77,12 @@ import {
 
 interface VisitJourneyDetailsPageProps {
   journeyService?: JourneyService;
+  organizationService?: OrganizationService;
 }
 
 export function VisitJourneyDetailsPage({
   journeyService = supabaseJourneyService,
+  organizationService = supabaseOrganizationService,
 }: VisitJourneyDetailsPageProps) {
   const { visitId } = useParams<{ visitId: string }>();
   const { hasPermission } = useAuth();
@@ -108,8 +114,16 @@ export function VisitJourneyDetailsPage({
     journeyService,
     Boolean(journey?.id && canViewJourneys),
   );
-  const deptsQuery = useBranchDepartments(branchId);
-  const roomsQuery = useBranchRooms(branchId);
+  const deptsQuery = useBranchDepartments(
+    organizationService,
+    branchId ?? '',
+    Boolean(branchId),
+  );
+  const roomsQuery = useBranchRooms(
+    organizationService,
+    branchId ?? '',
+    Boolean(branchId),
+  );
   const transitionsQuery = useBranchWorkflowTransitions(
     branchId,
     journeyService,

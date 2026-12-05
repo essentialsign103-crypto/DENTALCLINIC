@@ -135,6 +135,9 @@ export function useVisitDetail(
   });
 }
 
+// Alias for compatibility
+export const useVisitById = useVisitDetail;
+
 export function useReceptionRealtimeSync(
   branchId: string | undefined,
   enabled = true,

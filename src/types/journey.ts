@@ -1,5 +1,5 @@
 import type { DepartmentTypeValue } from '@/services/supabase/client';
-import type { QueuePriorityValue } from '@/types/queue';
+import type { QueuePriority } from '@/types/queue';
 
 export type JourneyStatusValue =
   | 'active'
@@ -56,7 +56,7 @@ export interface PatientJourneySummary {
   patientNumber: string;
   patientName: string;
   journeyStatus: JourneyStatusValue;
-  priority: QueuePriorityValue;
+  priority: QueuePriority;
   priorityReason: string | null;
   currentDepartmentId: string | null;
   currentDepartmentName: string | null;
@@ -78,7 +78,7 @@ export interface PatientJourneyDetail {
   visitId: string;
   workflowDefinitionId: string | null;
   journeyStatus: JourneyStatusValue;
-  priority: QueuePriorityValue;
+  priority: QueuePriority;
   priorityReason: string | null;
   priorityChangedAt: string | null;
   currentDepartmentId: string | null;
@@ -136,7 +136,7 @@ export interface DepartmentOrderItem {
   requestedService: string;
   clinicalReason: string;
   instructions: string | null;
-  priority: QueuePriorityValue;
+  priority: QueuePriority;
   priorityReason: string | null;
   orderStatus: DepartmentOrderStatusValue;
   completionNotes: string | null;
@@ -178,7 +178,7 @@ export interface TriageAssessmentItem {
   pulseBpm: number | null;
   allergyAlert: boolean;
   allergySummary: string | null;
-  triageUrgency: QueuePriorityValue;
+  triageUrgency: QueuePriority;
   assessmentNotes: string | null;
   recordedAt: string;
 }
@@ -195,7 +195,7 @@ export interface CreateDepartmentOrderInput {
   destinationRoomId?: string | null;
   assignedEmployeeId?: string | null;
   instructions?: string;
-  priority?: QueuePriorityValue;
+  priority?: QueuePriority;
   priorityReason?: string;
   sendImmediately?: boolean;
   enqueueDestination?: boolean;
@@ -231,7 +231,7 @@ export interface RecordTriageAssessmentInput {
   pulseBpm?: number | null;
   allergyAlert?: boolean;
   allergySummary?: string;
-  triageUrgency?: QueuePriorityValue;
+  triageUrgency?: QueuePriority;
   assessmentNotes?: string;
   orderId?: string | null;
 }
